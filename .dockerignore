@@ -1,0 +1,8 @@
+venv/
+.git
+.github
+jenkins
+__pycache__/
+mlflow.db
+mlruns/
+*.md
