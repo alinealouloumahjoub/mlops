@@ -1,5 +1,5 @@
-
 # ===== 1. Import the libraries =====
+import os
 from typing import Literal
 
 import mlflow
@@ -15,13 +15,14 @@ from pydantic import BaseModel
 app = FastAPI(title="Churn API")
 
 
-# ===== 3. Load the champion model only once =====
-# Reloading the model for every request would make the API slower.
+# ===== 3. Load the model only once =====
+# Use MODEL_URI from the environment if it exists.
+# Otherwise, load the champion model from the MLflow Registry.
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
 
-model = mlflow.sklearn.load_model(
-    "models:/churn-model@champion"
-)
+MODEL_URI = os.getenv("MODEL_URI", "models:/churn-model@champion")
+
+model = mlflow.sklearn.load_model(MODEL_URI)
 
 
 # ===== 4. Describe and validate the expected data =====
@@ -35,15 +36,16 @@ class Customer(BaseModel):
 
 # ===== 5. Route /health: check that the API is running =====
 # GET: retrieves information without sending a request body.
-@app.get("uvicorn app:app --port 8000/health")
+@app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ko"}
 
 
 # ===== 6. Route /predict: receive a customer and return a prediction =====
 # POST: sends customer data to the API.
 @app.post("/predict")
 def predict(customer: Customer):
+
     # a) Convert the customer into a one-row DataFrame.
     row = pd.DataFrame([customer.model_dump()])
 
