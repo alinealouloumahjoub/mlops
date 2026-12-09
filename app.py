@@ -38,7 +38,7 @@ class Customer(BaseModel):
 # GET: retrieves information without sending a request body.
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "kO"}
 
 
 # ===== 6. Route /predict: receive a customer and return a prediction =====
