@@ -1,9 +1,11 @@
 import shutil
+
 import mlflow.sklearn
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 
 df = pd.read_csv("churn_data.csv")
+
 X = pd.get_dummies(df.drop(columns=["churn"]), columns=["abonnement"])
 y = df["churn"]
 
